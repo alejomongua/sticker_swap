@@ -1,0 +1,46 @@
+name: sticker_swap_demo
+
+services:
+  db_demo:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: stickerswap_demo
+      POSTGRES_PASSWORD: stickerswap_demo
+      POSTGRES_DB: sticker_swap_development
+    volumes:
+      - postgres_demo_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web_demo:
+    build:
+      context: .
+      dockerfile: Dockerfile.demo
+    depends_on:
+      db_demo:
+        condition: service_healthy
+    environment:
+      RAILS_ENV: development
+      SECRET_KEY_BASE: demo-local-secret-key-base
+      APP_DOMAIN: localhost
+      APP_PROTOCOL: http
+      APP_PORT: ${DEMO_HTTP_PORT:-3011}
+      POSTGRES_HOST: db_demo
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: stickerswap_demo
+      POSTGRES_PASSWORD: stickerswap_demo
+      POSTGRES_DB: sticker_swap_development
+      REGISTRATION_CODE: STICKERSWAP2026
+      EMAIL_DELIVERY_PROVIDER: file
+      MAILER_FROM: no-reply@stickerswap.local
+    ports:
+      - "${DEMO_HTTP_PORT:-3011}:3000"
+    volumes:
+      - .:/rails
+    command: /bin/bash -lc "rm -f /rails/tmp/pids/server.pid && bundle exec rails server -b 0.0.0.0 -p 3000"
+
+volumes:
+  postgres_demo_data:

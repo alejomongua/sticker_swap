@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+
+COMPOSE_FILE="docker-compose.demo.yml"
+DEMO_HTTP_PORT="${DEMO_HTTP_PORT:-3011}"
+
+echo "[demo] Reconstruyendo la imagen del stack aislado..."
+docker compose -f "$COMPOSE_FILE" build web_demo
+
+echo "[demo] Levantando la base aislada..."
+DEMO_HTTP_PORT="$DEMO_HTTP_PORT" docker compose -f "$COMPOSE_FILE" up -d db_demo
+
+echo "[demo] Preparando la base de desarrollo del demo..."
+DEMO_HTTP_PORT="$DEMO_HTTP_PORT" docker compose -f "$COMPOSE_FILE" run --rm web_demo bundle exec rails db:prepare
+
+echo "[demo] Cargando datos demo..."
+DEMO_HTTP_PORT="$DEMO_HTTP_PORT" docker compose -f "$COMPOSE_FILE" run --rm web_demo bundle exec rails demo:seed
+
+echo "[demo] Levantando la app demo..."
+DEMO_HTTP_PORT="$DEMO_HTTP_PORT" docker compose -f "$COMPOSE_FILE" up -d web_demo
+
+echo "[demo] Listo en http://localhost:${DEMO_HTTP_PORT}"

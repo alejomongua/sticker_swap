@@ -60,6 +60,34 @@ bundle exec rails db:prepare
 
 El seed crea el catálogo de figuritas. El registro usa el valor de `REGISTRATION_CODE`; es un código multiuso y seguirá siendo válido hasta que cambies esa variable.
 
+Si quieres cargar un escenario local para probar mercado, propuestas múltiples, contraofertas y aceptaciones, ejecuta:
+
+```bash
+bundle exec rails demo:seed
+```
+
+Ese task vuelve a cargar el catálogo y además crea un grupo demo con usuarios, inventarios y ofertas en varios estados. Es idempotente y solo toca los usuarios demo `*.demo@stickerswap.local`.
+
+Si estás usando Docker local y quieres probar esto sin tocar el contenedor `web` ni la base `sticker_swap_production`, usa el stack aislado del demo:
+
+```bash
+./bin/demo-docker-up
+```
+
+Ese stack usa otro servicio Rails, otra base de datos y otro puerto. No reutiliza el contenedor `web` principal.
+
+Por defecto la UI del demo queda en `http://localhost:3011`. Si ese puerto ya está ocupado, puedes elegir otro así:
+
+```bash
+DEMO_HTTP_PORT=38081 ./bin/demo-docker-up
+```
+
+Credenciales del usuario principal demo:
+
+```text
+lucia.demo@stickerswap.local / password123
+```
+
 El proveedor transaccional se controla con `EMAIL_DELIVERY_PROVIDER`.
 
 - `file`: no envía a un proveedor externo y deja los correos en `tmp/mails` en desarrollo.
