@@ -60,6 +60,7 @@ module DashboardState
       @duplicate_copies_count = current_user.inventory_items.duplicate.sum(:quantity)
       @missing_codes_text = current_user.missing_codes_text
       @duplicate_codes_text = current_user.duplicate_codes_text
+      @public_inventory_share_url = public_inventory_share_url(current_user.public_inventory_share_token) if current_user.public_inventory_share_token.present?
       @external_inventory_text ||= ""
       @external_inventory_match ||= nil
     end

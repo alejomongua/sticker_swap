@@ -102,6 +102,41 @@ RSpec.describe "Dashboard", type: :request do
       expect(response.body).not_to include("Copiar repetidas")
     end
 
+    it "renders the inventory filters in two rows until the widest breakpoint" do
+      user = create(:user)
+      create(:inventory_item, :duplicate, user: user, sticker: create(:sticker, prefix: "ZZXL", number: 60_101, name: "Argentina"), quantity: 2)
+
+      sign_in_as(user)
+
+      get dashboard_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('lg:grid-cols-[12rem_minmax(0,1fr)]')
+      expect(response.body).to include('xl:grid-cols-[12rem_minmax(0,1fr)_auto]')
+      expect(response.body).to include('lg:col-span-2 xl:col-span-1')
+    end
+
+    it "renders the statistics shortcut as a full page link" do
+      user = create(:user, create_default_group: false)
+      group = create(:group, admin_user: user)
+      easiest = create(:sticker, prefix: "ZZXS", number: 60_111, name: "Argentina")
+      hardest = create(:sticker, prefix: "ZZXT", number: 60_112, name: "Brasil")
+
+      5.times do
+        member = create(:user, create_default_group: false)
+        group.add_member!(member)
+        create(:inventory_item, :duplicate, user: member, sticker: easiest, quantity: 2)
+        create(:inventory_item, user: member, sticker: hardest)
+      end
+
+      sign_in_as(user)
+
+      get dashboard_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to match(%r{<a[^>]+data-turbo="false"[^>]+href="#{Regexp.escape(statistics_path)}"[^>]*>Ver estadísticas</a>})
+    end
+
     it "filters missing items by prefix and exact code" do
       user = create(:user)
       arg_sticker = create(:sticker, prefix: "ZZMA", number: 10_001, name: "Argentina")
@@ -247,6 +282,30 @@ RSpec.describe "Dashboard", type: :request do
       expect(response.body).to include("Posible incoherencia en tu inventario")
       expect(response.body).to include("#{sticker.code}: de faltante a repetida")
     end
+
+    it "stops showing an incoherence alert once the conflicting inventory state is removed" do
+      user = create(:user)
+      sticker = create(:sticker, prefix: "ZZPJ", number: 30_012, name: "Brasil")
+      create(:inventory_item, user: user, sticker: sticker)
+
+      sign_in_as(user)
+
+      post inventory_items_path, params: {
+        inventory_item: {
+          status: "duplicate",
+          code: sticker.code,
+          quantity: 2
+        }
+      }
+
+      delete inventory_item_path(user.inventory_items.find_by!(sticker: sticker))
+
+      get dashboard_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include("Posible incoherencia en tu inventario")
+      expect(response.body).not_to include("#{sticker.code}: de faltante a repetida")
+    end
   end
 
   describe "GET /panel/faltantes-tabla" do
@@ -264,6 +323,7 @@ RSpec.describe "Dashboard", type: :request do
       expect(response.body).to include(sticker.code)
       expect(response.body).to include('<turbo-frame id="missing_table">')
       expect(response.body).to include('data-turbo-frame="missing_table"')
+      expect(response.body).to match(%r{<a[^>]+data-turbo="false"[^>]+href="#{Regexp.escape(dashboard_path)}"[^>]*>Volver al panel</a>})
     end
   end
 
@@ -293,6 +353,7 @@ RSpec.describe "Dashboard", type: :request do
       expect(response.body).to include(user.duplicate_codes_text)
       expect(response.body).to include('data-controller="clipboard"')
       expect(response.body).to include("Volver al panel")
+      expect(response.body).to match(%r{<a[^>]+data-turbo="false"[^>]+href="#{Regexp.escape(dashboard_path)}"[^>]*>Volver al panel</a>})
     end
   end
 

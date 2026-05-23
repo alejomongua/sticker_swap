@@ -8,6 +8,7 @@ class User < ApplicationRecord
   has_many :groups, through: :group_memberships
   has_secure_password
   has_many :inventory_items, dependent: :destroy
+  has_many :external_swap_offers, dependent: :destroy
   has_many :received_swap_offers,
            class_name: "SwapOffer",
            foreign_key: :receiver_id,
@@ -30,6 +31,7 @@ class User < ApplicationRecord
             presence: true,
             uniqueness: true
   validates :password, length: { minimum: 8, message: "debe tener al menos 8 caracteres" }, if: -> { password.present? }
+  validates :public_inventory_share_token, uniqueness: true, allow_nil: true
   validates :username, length: { maximum: 30 }, presence: true, uniqueness: { case_sensitive: false }
   validate :active_group_must_belong_to_user
 
@@ -51,6 +53,10 @@ class User < ApplicationRecord
 
   def password_reset_token
     signed_id(expires_in: 30.minutes, purpose: :password_reset)
+  end
+
+  def regenerate_public_inventory_share_token!
+    update!(public_inventory_share_token: self.class.generate_unique_public_inventory_share_token)
   end
 
   def self.find_by_password_reset_token!(token)
@@ -91,5 +97,12 @@ class User < ApplicationRecord
 
     def disable_offer_notifications_on_create
       self.receive_offer_notifications = false
+    end
+
+    def self.generate_unique_public_inventory_share_token
+      loop do
+        token = SecureRandom.urlsafe_base64(18)
+        break token unless exists?(public_inventory_share_token: token)
+      end
     end
 end

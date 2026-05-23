@@ -25,6 +25,26 @@ export default class extends Controller {
     this.updateLabel(copied ? this.successLabelValue : this.errorLabelValue)
   }
 
+  async paste(event) {
+    event.preventDefault()
+    if (!this.hasSourceTarget) return
+
+    const pastedText = await this.readText()
+    if (!pastedText) {
+      this.updateLabel(this.errorLabelValue)
+      return
+    }
+
+    if ("value" in this.sourceTarget) {
+      this.sourceTarget.value = pastedText
+    } else {
+      this.sourceTarget.textContent = pastedText
+    }
+
+    this.sourceTarget.dispatchEvent(new Event("input", { bubbles: true }))
+    this.updateLabel(this.successLabelValue)
+  }
+
   sourceText() {
     return this.sourceTarget.value || this.sourceTarget.textContent || ""
   }
@@ -49,6 +69,18 @@ export default class extends Controller {
     const copied = document.execCommand("copy")
     textarea.remove()
     return copied
+  }
+
+  async readText() {
+    if (navigator.clipboard?.readText) {
+      try {
+        return await navigator.clipboard.readText()
+      } catch (_error) {
+        return ""
+      }
+    }
+
+    return ""
   }
 
   updateLabel(label) {

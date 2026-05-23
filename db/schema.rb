@@ -10,9 +10,24 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_12_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_23_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "external_swap_offers", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "offered_sticker_ids", default: [], null: false, array: true
+    t.integer "requested_sticker_ids", default: [], null: false, array: true
+    t.datetime "responded_at"
+    t.string "sender_contact", null: false
+    t.string "sender_name", null: false
+    t.text "source_inventory_text", default: "", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["user_id", "status"], name: "index_external_swap_offers_on_user_id_and_status"
+    t.index ["user_id"], name: "index_external_swap_offers_on_user_id"
+  end
 
   create_table "group_memberships", force: :cascade do |t|
     t.datetime "created_at", null: false
@@ -46,6 +61,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_12_100000) do
     t.index ["user_id", "status"], name: "index_inventory_items_on_user_id_and_status"
     t.index ["user_id", "sticker_id"], name: "index_inventory_items_on_user_id_and_sticker_id", unique: true
     t.index ["user_id"], name: "index_inventory_items_on_user_id"
+  end
+
+  create_table "invitation_codes", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.string "code", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "used_at"
+    t.bigint "used_by_id"
+    t.index ["code"], name: "index_invitation_codes_on_code", unique: true
+    t.index ["used_by_id"], name: "index_invitation_codes_on_used_by_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -93,19 +119,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_12_100000) do
     t.datetime "created_at", null: false
     t.string "email", null: false
     t.string "password_digest", null: false
+    t.string "public_inventory_share_token"
     t.boolean "receive_offer_notifications", default: true, null: false
     t.datetime "updated_at", null: false
     t.string "username", null: false
     t.index ["active_group_id"], name: "index_users_on_active_group_id"
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["public_inventory_share_token"], name: "index_users_on_public_inventory_share_token", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
+  add_foreign_key "external_swap_offers", "users"
   add_foreign_key "group_memberships", "groups"
   add_foreign_key "group_memberships", "users"
   add_foreign_key "groups", "users", column: "admin_user_id"
   add_foreign_key "inventory_items", "stickers"
   add_foreign_key "inventory_items", "users"
+  add_foreign_key "invitation_codes", "users", column: "used_by_id"
   add_foreign_key "sessions", "users"
   add_foreign_key "swap_offers", "groups"
   add_foreign_key "swap_offers", "swap_offers", column: "countered_from_id"

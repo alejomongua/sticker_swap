@@ -3,15 +3,18 @@ require 'rails_helper'
 RSpec.describe Sticker, type: :model do
   describe ".catalog_order" do
     it "orders stickers by the configured prefix sequence" do
-      pan = create(:sticker, prefix: "PAN", number: 2)
-      sco = create(:sticker, prefix: "SCO", number: 4)
-      arg = create(:sticker, prefix: "ARG", number: 1)
-      mex = create(:sticker, prefix: "MEX", number: 3)
-      fwc = create(:sticker, prefix: "FWC", number: 5)
-      blank_fwc = create(:sticker, prefix: "", number: 0)
+      pan = create(:sticker, prefix: "PAN", number: 10_002)
+      sco = create(:sticker, prefix: "SCO", number: 10_004)
+      arg = create(:sticker, prefix: "ARG", number: 10_001)
+      mex = create(:sticker, prefix: "MEX", number: 10_003)
+      fwc = create(:sticker, prefix: "FWC", number: 10_005)
+      cc = create(:sticker, prefix: "CC", number: 10_006)
+      blank_fwc = create(:sticker, prefix: "", number: 10_000)
       unknown = create(:sticker, prefix: "ZZZ", number: 1)
 
-      expect(described_class.catalog_order).to eq([ blank_fwc, fwc, mex, sco, arg, pan, unknown ])
+      scoped_catalog = described_class.where(id: [ blank_fwc.id, fwc.id, cc.id, mex.id, sco.id, arg.id, pan.id, unknown.id ])
+
+      expect(scoped_catalog.catalog_order.to_a).to eq([ blank_fwc, fwc, mex, sco, arg, pan, cc, unknown ])
     end
   end
 

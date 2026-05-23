@@ -1,0 +1,88 @@
+<%= form_with model: external_swap_offer,
+              scope: :external_swap_offer,
+              url: create_public_inventory_share_offer_path(share_owner.public_inventory_share_token),
+              class: "space-y-5",
+              data: { controller: "trade-builder", turbo: false } do |form| %>
+  <%= hidden_field_tag "external_swap_offer[text]", external_inventory_text %>
+
+  <div class="grid gap-5 lg:grid-cols-2">
+    <section>
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">Pedir</h3>
+          <p class="mt-1 text-sm text-slate-600">Selecciona fichas que <%= share_owner.username %> puede darte.</p>
+        </div>
+        <span class="text-xs font-medium text-slate-500"><%= requestable_stickers.size %> disponibles</span>
+      </div>
+
+      <div class="mt-3 flex flex-wrap gap-2">
+        <% requestable_stickers.each do |sticker| %>
+          <button
+            type="button"
+            class="rounded-full border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50"
+            data-action="trade-builder#toggle"
+            data-trade-builder-list="requested"
+            data-trade-builder-code="<%= sticker.code %>"
+            data-trade-builder-target="badge"
+            aria-pressed="false"
+          >
+            <%= sticker.display_name %>
+          </button>
+        <% end %>
+      </div>
+
+      <div class="mt-4 space-y-2">
+        <%= form.label :requested_codes_text, "Las que pido", class: "text-sm font-medium text-slate-700" %>
+        <%= form.text_area :requested_codes_text,
+                           value: external_swap_offer.requested_codes_text,
+                           rows: 3,
+                           placeholder: "Ej: ARG1, BRA2",
+                           class: "block w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm focus:border-accent-600 focus:ring-accent-600",
+                           data: { action: "input->trade-builder#sync", trade_builder_target: "requestedTextarea" } %>
+      </div>
+    </section>
+
+    <section>
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">Ofrecer</h3>
+          <p class="mt-1 text-sm text-slate-600">Selecciona fichas tuyas que le sirven a <%= share_owner.username %>.</p>
+        </div>
+        <span class="text-xs font-medium text-slate-500"><%= offerable_stickers.size %> disponibles</span>
+      </div>
+
+      <div class="mt-3 flex flex-wrap gap-2">
+        <% offerable_stickers.each do |sticker| %>
+          <button
+            type="button"
+            class="rounded-full border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50"
+            data-action="trade-builder#toggle"
+            data-trade-builder-list="offered"
+            data-trade-builder-code="<%= sticker.code %>"
+            data-trade-builder-target="badge"
+            aria-pressed="false"
+          >
+            <%= sticker.display_name %>
+          </button>
+        <% end %>
+      </div>
+
+      <div class="mt-4 space-y-2">
+        <%= form.label :offered_codes_text, "Las que ofrezco", class: "text-sm font-medium text-slate-700" %>
+        <%= form.text_area :offered_codes_text,
+                           value: external_swap_offer.offered_codes_text,
+                           rows: 3,
+                           placeholder: "Ej: COL5, MEX12",
+                           class: "block w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm focus:border-accent-600 focus:ring-accent-600",
+                           data: { action: "input->trade-builder#sync", trade_builder_target: "offeredTextarea" } %>
+      </div>
+    </section>
+  </div>
+
+  <div class="flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
+    <p class="text-xs text-slate-500">Puedes escribir códigos separados por comas o usar los badges para completar ambos campos.</p>
+    <%= form.submit "Enviar propuesta",
+                    class: "inline-flex items-center justify-center rounded-2xl bg-accent-700 px-4 py-3 text-sm font-medium text-white transition hover:bg-accent-900 disabled:cursor-not-allowed disabled:opacity-60",
+                    data: { trade_builder_target: "submit" } %>
+  </div>
+<% end %>

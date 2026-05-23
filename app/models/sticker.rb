@@ -49,6 +49,7 @@ class Sticker < ApplicationRecord
     CRO
     GHA
     PAN
+    CC
   ].freeze
   PREFIX_ORDER_INDEX = PREFIX_ORDER.each_with_index.to_h.freeze
 

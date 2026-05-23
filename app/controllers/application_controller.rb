@@ -26,8 +26,8 @@ class ApplicationController < ActionController::Base
     def persist_inventory_conflicts(conflicts)
       return if conflicts.blank? || current_user.blank?
 
-      session[:inventory_conflicts_by_user_id] = inventory_conflicts_by_user_id.merge(
-        current_user.id.to_s => stored_inventory_conflicts.merge(
+      store_inventory_conflicts_for_current_user(
+        stored_inventory_conflicts.merge(
           conflicts.index_with do |conflict|
             {
               "previous_status" => conflict.previous_status,
@@ -75,11 +75,40 @@ class ApplicationController < ActionController::Base
       return {} if current_user.blank?
 
       conflicts = inventory_conflicts_by_user_id[current_user.id.to_s]
-      conflicts.is_a?(Hash) ? conflicts : {}
+      return {} unless conflicts.is_a?(Hash)
+
+      prune_stored_inventory_conflicts(conflicts)
     end
 
     def human_inventory_status(status)
       status == "duplicate" ? "repetida" : "faltante"
+    end
+
+    def prune_stored_inventory_conflicts(conflicts)
+      active_conflicts = conflicts.to_h.select do |code, conflict|
+        inventory_conflict_still_active?(code, conflict)
+      end
+
+      return active_conflicts if active_conflicts == conflicts
+
+      store_inventory_conflicts_for_current_user(active_conflicts)
+      active_conflicts
+    end
+
+    def inventory_conflict_still_active?(code, conflict)
+      new_status = conflict["new_status"]
+      return false unless new_status.present? && InventoryItem.statuses.key?(new_status)
+
+      sticker = Sticker.find_by_code(code)
+      return false if sticker.nil?
+
+      current_user.inventory_items.exists?(sticker: sticker, status: new_status)
+    end
+
+    def store_inventory_conflicts_for_current_user(conflicts)
+      updated_conflicts = inventory_conflicts_by_user_id.merge(current_user.id.to_s => conflicts)
+      updated_conflicts.delete(current_user.id.to_s) if conflicts.blank?
+      session[:inventory_conflicts_by_user_id] = updated_conflicts
     end
 
     def render_dashboard_turbo_stream(status: :ok)

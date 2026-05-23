@@ -8,7 +8,7 @@
     </div>
 
     <div class="flex flex-wrap gap-3">
-      <%= link_to "Volver al panel", dashboard_path, class: "inline-flex items-center justify-center rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950" %>
+      <%= link_to "Volver al panel", dashboard_path, data: { turbo: false }, class: "inline-flex items-center justify-center rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950" %>
       <%= link_to "Abrir tabla de faltantes", missing_table_dashboard_path, data: { turbo: false }, class: "inline-flex items-center justify-center rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 transition hover:border-amber-400 hover:bg-amber-100" %>
     </div>
   </div>
@@ -121,6 +121,61 @@
       </div>
     </div>
   </div>
+
+  <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm shadow-slate-200/50">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div class="max-w-3xl space-y-2">
+        <h2 class="text-xl font-semibold text-slate-950">Enlace público</h2>
+        <p class="text-sm text-slate-600">Genera un enlace con QR para que alguien sin cuenta pegue su exportación de figuritas.app, vea el cruce contigo y te mande una propuesta de intercambio.</p>
+      </div>
+
+      <%= button_to @public_inventory_share_url.present? ? "Regenerar enlace" : "Generar enlace público",
+                    generate_public_inventory_share_path,
+                    method: :post,
+                    class: "inline-flex items-center justify-center rounded-2xl bg-slate-900 px-5 py-3 font-medium text-white transition hover:bg-slate-700" %>
+    </div>
+
+    <% if @public_inventory_share_url.present? %>
+      <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+        <div class="space-y-4" data-controller="clipboard">
+          <div class="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-4 text-sm text-sky-900">
+            <p class="font-medium">Comparte este enlace o el QR</p>
+            <p class="mt-1">Si regeneras el enlace, el anterior deja de funcionar.</p>
+          </div>
+
+          <div class="space-y-2">
+            <label for="public_inventory_share_url" class="block text-sm font-medium text-slate-700">URL pública</label>
+            <div class="flex flex-col gap-3 sm:flex-row">
+              <%= text_field_tag :public_inventory_share_url,
+                                 @public_inventory_share_url,
+                                 readonly: true,
+                                 data: { clipboard_target: "source" },
+                                 class: "block w-full rounded-2xl border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-950 focus:border-accent-700 focus:ring-accent-700" %>
+
+              <%= button_tag type: "button",
+                             class: "inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950",
+                             data: { action: "click->clipboard#copy", clipboard_success_label_value: "Copiado" } do %>
+                <span data-clipboard-target="label">Copiar enlace</span>
+              <% end %>
+
+              <%= link_to "Abrir enlace",
+                          @public_inventory_share_url,
+                          data: { turbo: false },
+                          class: "inline-flex items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 transition hover:border-emerald-300 hover:bg-emerald-100" %>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-3xl border border-slate-200 bg-slate-50 p-4">
+          <div class="mx-auto w-full max-w-[14rem] text-slate-900">
+            <%= qr_code_svg(@public_inventory_share_url) %>
+          </div>
+        </div>
+      </div>
+    <% else %>
+      <p class="mt-6 text-sm text-slate-600">Todavía no generaste un enlace. Cuando lo hagas, aquí aparecerán la URL y el QR para compartir.</p>
+    <% end %>
+  </section>
 
   <div class="grid gap-6 lg:grid-cols-2">
     <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm shadow-slate-200/50" data-controller="clipboard">

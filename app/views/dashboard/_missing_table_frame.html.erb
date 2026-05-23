@@ -11,7 +11,7 @@
 
         <div class="flex flex-wrap items-center gap-3">
           <span class="rounded-full bg-amber-100 px-4 py-2 text-sm font-medium text-amber-900"><%= @missing_total_count %> faltantes</span>
-          <%= link_to "Volver al panel", dashboard_path, class: "inline-flex items-center justify-center rounded-2xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950" %>
+          <%= link_to "Volver al panel", dashboard_path, data: { turbo: false }, class: "inline-flex items-center justify-center rounded-2xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950" %>
         </div>
       </div>
     </div>

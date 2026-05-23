@@ -234,7 +234,11 @@ class InventoryItemsController < ApplicationController
     def new_items_success_message_for(result)
       return if result.processed_count.zero?
 
-      "Nuevas figuras registradas."
+      parts = []
+      parts << "Nuevas: #{result.new_codes.join(', ')}." if result.new_codes.any?
+      parts << "Repetidas: #{result.duplicate_codes.join(', ')}." if result.duplicate_codes.any?
+
+      [ "Figuras registradas.", *parts ].join(" ")
     end
 
     def import_success_message_for(result)

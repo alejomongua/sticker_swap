@@ -2,6 +2,7 @@ class SwapOffersController < ApplicationController
   before_action :require_current_group!
 
   def index
+    @external_swap_offers = current_user.external_swap_offers.latest_first
     @received_offers = current_group.swap_offers.where(receiver: current_user).includes(:sender, :countered_from).latest_first
     @sent_offers = current_group.swap_offers.where(sender: current_user).includes(:receiver, :countered_from).latest_first
     @counter_summaries = build_counter_summaries

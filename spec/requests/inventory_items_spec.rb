@@ -236,7 +236,7 @@ RSpec.describe 'InventoryItems', type: :request do
       end.to change(user.inventory_items, :count).by(1)
 
       expect(response).to redirect_to(dashboard_path)
-      expect(flash[:notice]).to eq('Nuevas figuras registradas.')
+      expect(flash[:notice]).to eq("Figuras registradas. Nuevas: #{missing_sticker.code}. Repetidas: #{missing_sticker.code}, #{duplicate_sticker.code}, #{owned_sticker.code}.")
       expect(flash[:alert]).to eq('No se encontraron: NOPE99999.')
       expect(user.inventory_items.find_by!(sticker: missing_sticker)).to be_duplicate
       expect(user.inventory_items.find_by!(sticker: missing_sticker).quantity).to eq(1)

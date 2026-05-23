@@ -29,9 +29,13 @@ Rails.application.routes.draw do
   get :panel, to: "dashboard#show", as: :dashboard
   get "panel/importar-exportar", to: "dashboard#import_export", as: :import_export_dashboard
   post "panel/importar-exportar/comparar", to: "dashboard#compare_external", as: :compare_import_export_dashboard
+  post "panel/importar-exportar/enlace-publico", to: "public_inventory_shares#generate", as: :generate_public_inventory_share
   get "panel/faltantes-tabla", to: "dashboard#missing_table", as: :missing_table_dashboard
   get :progreso, to: "progress#show", as: :progress
   get :estadisticas, to: "statistics#show", as: :statistics
+  get "publico/:token", to: "public_inventory_shares#show", as: :public_inventory_share
+  post "publico/:token/analizar", to: "public_inventory_shares#analyze", as: :analyze_public_inventory_share
+  post "publico/:token/proponer", to: "public_inventory_shares#create_offer", as: :create_public_inventory_share_offer
   resource :profile, only: %i[ edit update ], path: :perfil
   resources :inventory_items, only: %i[ create update destroy ], path: :inventario do
     collection do
@@ -44,4 +48,6 @@ Rails.application.routes.draw do
   resources :swap_offers, only: %i[ index create ], path: :intercambios
   patch "intercambios/:id/aceptar", to: "swap_offers#accept", as: :accept_swap_offer
   patch "intercambios/:id/rechazar", to: "swap_offers#decline", as: :decline_swap_offer
+  patch "intercambios-publicos/:id/aceptar", to: "external_swap_offers#accept", as: :accept_external_swap_offer
+  patch "intercambios-publicos/:id/rechazar", to: "external_swap_offers#decline", as: :decline_external_swap_offer
 end

@@ -7,7 +7,7 @@
       <p class="text-sm text-slate-600">Basadas en las repetidas y faltantes cargadas por <%= @eligible_users_count %> usuarios con inventario completo.</p>
     </div>
 
-    <%= link_to "Volver al panel", dashboard_path, class: "inline-flex items-center justify-center rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950" %>
+    <%= link_to "Volver al panel", dashboard_path, data: { turbo: false }, class: "inline-flex items-center justify-center rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950" %>
   </div>
 
   <div class="grid gap-6 lg:grid-cols-2">

@@ -8,7 +8,7 @@
         <p class="text-sm text-slate-600">Estimado con base en tus faltantes cargadas.</p>
       </div>
 
-      <%= link_to "Volver al panel", dashboard_path, class: "inline-flex items-center justify-center rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950" %>
+      <%= link_to "Volver al panel", dashboard_path, data: { turbo: false }, class: "inline-flex items-center justify-center rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950" %>
     </div>
 
     <% if @progress_summary.tracked? %>
