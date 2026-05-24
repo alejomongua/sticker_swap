@@ -65,6 +65,7 @@ class GroupsController < ApplicationController
     def prepare_index_state
       @groups = current_user.groups.includes(:admin_user).order(:name).to_a
       @new_group ||= Group.new
+      @active_group_progress_entries = build_active_group_progress_entries
       @managed_group = current_group if current_group_admin?
       @managed_memberships = if @managed_group.present?
         @managed_group.group_memberships.includes(:user).to_a.sort_by do |membership|
@@ -79,6 +80,12 @@ class GroupsController < ApplicationController
       flash.now[:alert] = message
       prepare_index_state
       render :index, status: :unprocessable_content
+    end
+
+    def build_active_group_progress_entries
+      return [] if current_group.blank?
+
+      GroupProgressPodiumQuery.new(current_group).entries
     end
 
     def set_group
