@@ -36,7 +36,13 @@ Rails.application.routes.draw do
   get "publico/:token", to: "public_inventory_shares#show", as: :public_inventory_share
   post "publico/:token/analizar", to: "public_inventory_shares#analyze", as: :analyze_public_inventory_share
   post "publico/:token/proponer", to: "public_inventory_shares#create_offer", as: :create_public_inventory_share_offer
-  resource :profile, only: %i[ edit update ], path: :perfil
+  resource :profile, only: %i[ edit update ], path: :perfil do
+    member do
+      delete :destroy_missing_inventory, path: :faltantes
+      delete :destroy_duplicate_inventory, path: :repetidas
+      patch :mark_all_inventory_missing, path: :marcar_todo_como_faltante
+    end
+  end
   resources :inventory_items, only: %i[ create update destroy ], path: :inventario do
     collection do
       post :import, path: :importar

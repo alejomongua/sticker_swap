@@ -68,8 +68,8 @@
                            data: { action: "change->duplicate-form#sync", duplicate_form_target: "mode" } %>
           </div>
 
-          <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem_auto] sm:items-end <%= "hidden" if @duplicate_mode == "bulk" %>" data-duplicate-form-target="singlePanel">
-            <div class="space-y-2">
+          <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem] sm:items-end <%= "hidden" if @duplicate_mode == "bulk" %>" data-duplicate-form-target="singlePanel">
+            <div class="min-w-0 space-y-2">
               <%= label_tag "duplicate_inventory_code", "Código de la figura", class: "block text-sm font-medium text-slate-700" %>
               <%= text_field_tag "inventory_item[code]", nil,
                                  id: "duplicate_inventory_code",
@@ -91,7 +91,7 @@
                                    data: { duplicate_form_target: "singleQuantity" } %>
             </div>
 
-            <%= form.submit "Agregar repetida", class: "inline-flex items-center justify-center rounded-2xl bg-emerald-600 px-5 py-3 font-medium text-white transition hover:bg-emerald-700" %>
+            <%= form.submit "Agregar repetida", class: "inline-flex items-center justify-center rounded-2xl bg-emerald-600 px-5 py-3 font-medium text-white transition hover:bg-emerald-700 sm:col-span-2" %>
           </div>
 
           <div class="space-y-4 <%= "hidden" unless @duplicate_mode == "bulk" %>" data-duplicate-form-target="bulkPanel">

@@ -6,62 +6,91 @@
     <p class="text-sm text-slate-600">Gestiona tu cuenta y tu correo.</p>
   </div>
 
-  <div class="max-w-3xl rounded-3xl border border-slate-200 bg-white p-8 shadow-sm shadow-slate-200/50">
-    <%= render "shared/form_errors", record: @user %>
+  <div class="max-w-3xl space-y-6">
+    <div class="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm shadow-slate-200/50">
+      <%= render "shared/form_errors", record: @user %>
 
-    <%= form_with model: @user, url: profile_path, class: "mt-6 space-y-6" do |form| %>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div class="space-y-2">
-          <%= form.label :username, class: "block text-sm font-medium text-slate-700" %>
-          <%= form.text_field :username, required: true, class: "block w-full rounded-2xl border-slate-200 bg-slate-50 px-4 py-3 text-slate-950 focus:border-accent-700 focus:ring-accent-700" %>
-        </div>
-
-        <div class="space-y-2">
-          <%= form.label :email, class: "block text-sm font-medium text-slate-700" %>
-          <%= form.email_field :email, required: true, autocomplete: "username", class: "block w-full rounded-2xl border-slate-200 bg-slate-50 px-4 py-3 text-slate-950 focus:border-accent-700 focus:ring-accent-700" %>
-        </div>
-      </div>
-
-      <div class="rounded-3xl border border-slate-200 bg-slate-50 p-5">
-        <div class="space-y-2">
-          <h2 class="text-lg font-semibold text-slate-950">Notificaciones por correo</h2>
-          <p class="text-sm text-slate-600">Decide si quieres recibir un email cuando te llegue una propuesta nueva.</p>
-        </div>
-
-        <label class="mt-4 flex items-start gap-3">
-          <%= form.check_box :receive_offer_notifications, class: "mt-1 h-4 w-4 rounded border-slate-300 text-accent-700 focus:ring-accent-700" %>
-          <span class="space-y-1">
-            <span class="block text-sm font-medium text-slate-900">Recibir correos con propuestas de intercambio</span>
-            <span class="block text-sm text-slate-600">Si lo desactivas, las propuestas seguirán apareciendo en tu bandeja dentro de la app.</span>
-          </span>
-        </label>
-      </div>
-
-      <div class="space-y-4 rounded-3xl border border-slate-200 p-5">
-        <div>
-          <h2 class="text-lg font-semibold text-slate-950">Cambiar contraseña</h2>
-          <p class="mt-1 text-sm text-slate-600">Completa estos campos sólo si quieres reemplazar tu contraseña actual.</p>
-        </div>
-
-        <div class="space-y-2">
-          <%= label_tag :user_current_password, "Contraseña actual", class: "block text-sm font-medium text-slate-700" %>
-          <%= password_field_tag "user[current_password]", nil, autocomplete: "current-password", class: "block w-full rounded-2xl border-slate-200 bg-slate-50 px-4 py-3 text-slate-950 focus:border-accent-700 focus:ring-accent-700" %>
-        </div>
-
+      <%= form_with model: @user, url: profile_path, class: "mt-6 space-y-6" do |form| %>
         <div class="grid gap-4 sm:grid-cols-2">
           <div class="space-y-2">
-            <%= form.label :password, "Nueva contraseña", class: "block text-sm font-medium text-slate-700" %>
-            <%= form.password_field :password, autocomplete: "new-password", maxlength: 72, class: "block w-full rounded-2xl border-slate-200 bg-slate-50 px-4 py-3 text-slate-950 focus:border-accent-700 focus:ring-accent-700" %>
+            <%= form.label :username, class: "block text-sm font-medium text-slate-700" %>
+            <%= form.text_field :username, required: true, class: "block w-full rounded-2xl border-slate-200 bg-slate-50 px-4 py-3 text-slate-950 focus:border-accent-700 focus:ring-accent-700" %>
           </div>
 
           <div class="space-y-2">
-            <%= form.label :password_confirmation, "Confirmación", class: "block text-sm font-medium text-slate-700" %>
-            <%= form.password_field :password_confirmation, autocomplete: "new-password", maxlength: 72, class: "block w-full rounded-2xl border-slate-200 bg-slate-50 px-4 py-3 text-slate-950 focus:border-accent-700 focus:ring-accent-700" %>
+            <%= form.label :email, class: "block text-sm font-medium text-slate-700" %>
+            <%= form.email_field :email, required: true, autocomplete: "username", class: "block w-full rounded-2xl border-slate-200 bg-slate-50 px-4 py-3 text-slate-950 focus:border-accent-700 focus:ring-accent-700" %>
           </div>
         </div>
+
+        <div class="rounded-3xl border border-slate-200 bg-slate-50 p-5">
+          <div class="space-y-2">
+            <h2 class="text-lg font-semibold text-slate-950">Notificaciones por correo</h2>
+            <p class="text-sm text-slate-600">Decide si quieres recibir un email cuando te llegue una propuesta nueva.</p>
+          </div>
+
+          <label class="mt-4 flex items-start gap-3">
+            <%= form.check_box :receive_offer_notifications, class: "mt-1 h-4 w-4 rounded border-slate-300 text-accent-700 focus:ring-accent-700" %>
+            <span class="space-y-1">
+              <span class="block text-sm font-medium text-slate-900">Recibir correos con propuestas de intercambio</span>
+              <span class="block text-sm text-slate-600">Si lo desactivas, las propuestas seguirán apareciendo en tu bandeja dentro de la app.</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="space-y-4 rounded-3xl border border-slate-200 p-5">
+          <div>
+            <h2 class="text-lg font-semibold text-slate-950">Cambiar contraseña</h2>
+            <p class="mt-1 text-sm text-slate-600">Completa estos campos sólo si quieres reemplazar tu contraseña actual.</p>
+          </div>
+
+          <div class="space-y-2">
+            <%= label_tag :user_current_password, "Contraseña actual", class: "block text-sm font-medium text-slate-700" %>
+            <%= password_field_tag "user[current_password]", nil, autocomplete: "current-password", class: "block w-full rounded-2xl border-slate-200 bg-slate-50 px-4 py-3 text-slate-950 focus:border-accent-700 focus:ring-accent-700" %>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="space-y-2">
+              <%= form.label :password, "Nueva contraseña", class: "block text-sm font-medium text-slate-700" %>
+              <%= form.password_field :password, autocomplete: "new-password", maxlength: 72, class: "block w-full rounded-2xl border-slate-200 bg-slate-50 px-4 py-3 text-slate-950 focus:border-accent-700 focus:ring-accent-700" %>
+            </div>
+
+            <div class="space-y-2">
+              <%= form.label :password_confirmation, "Confirmación", class: "block text-sm font-medium text-slate-700" %>
+              <%= form.password_field :password_confirmation, autocomplete: "new-password", maxlength: 72, class: "block w-full rounded-2xl border-slate-200 bg-slate-50 px-4 py-3 text-slate-950 focus:border-accent-700 focus:ring-accent-700" %>
+            </div>
+          </div>
+        </div>
+
+        <%= form.submit "Guardar cambios", class: "inline-flex items-center justify-center rounded-2xl bg-accent-700 px-5 py-3 font-medium text-white transition hover:bg-accent-900" %>
+      <% end %>
+    </div>
+
+    <section class="rounded-3xl border border-rose-200 bg-rose-50/70 p-8 shadow-sm shadow-rose-100/60">
+      <div class="space-y-2">
+        <h2 class="text-xl font-semibold text-rose-950">Zona peligrosa</h2>
+        <p class="text-sm text-rose-900/80">Estas acciones cambian tu inventario de forma masiva. Úsalas sólo si quieres reiniciar o reetiquetar todo lo que cargaste.</p>
       </div>
 
-      <%= form.submit "Guardar cambios", class: "inline-flex items-center justify-center rounded-2xl bg-accent-700 px-5 py-3 font-medium text-white transition hover:bg-accent-900" %>
-    <% end %>
+      <div class="mt-6 grid gap-3">
+        <%= button_to "Borrar todas las faltantes",
+                      destroy_missing_inventory_profile_path,
+                      method: :delete,
+                      class: "inline-flex items-center justify-center rounded-2xl border border-rose-300 bg-white px-5 py-3 text-sm font-medium text-rose-700 transition hover:bg-rose-100",
+                      data: { turbo_confirm: "Se borrarán todos tus faltantes. Esta acción no se puede deshacer." } %>
+
+        <%= button_to "Borrar todas las repetidas",
+                      destroy_duplicate_inventory_profile_path,
+                      method: :delete,
+                      class: "inline-flex items-center justify-center rounded-2xl border border-rose-300 bg-white px-5 py-3 text-sm font-medium text-rose-700 transition hover:bg-rose-100",
+                      data: { turbo_confirm: "Se borrarán todas tus repetidas. Esta acción no se puede deshacer." } %>
+
+        <%= button_to "Marcar todas como faltantes",
+                      mark_all_inventory_missing_profile_path,
+                      method: :patch,
+                      class: "inline-flex items-center justify-center rounded-2xl border border-rose-300 bg-white px-5 py-3 text-sm font-medium text-rose-700 transition hover:bg-rose-100",
+                      data: { turbo_confirm: "Todas tus figuras quedarán marcadas como faltantes. Esta acción no se puede deshacer." } %>
+      </div>
+    </section>
   </div>
 </div>
