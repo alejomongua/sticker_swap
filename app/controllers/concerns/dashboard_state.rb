@@ -123,5 +123,4 @@ module DashboardState
     def sorted_prefixes_for(scope)
       Sticker.sorted_prefixes(scope.joins(:sticker).distinct.pluck("stickers.prefix"))
     end
-
 end
