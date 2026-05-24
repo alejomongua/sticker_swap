@@ -22,6 +22,21 @@
         </div>
       </div>
 
+      <div class="rounded-3xl border border-slate-200 bg-slate-50 p-5">
+        <div class="space-y-2">
+          <h2 class="text-lg font-semibold text-slate-950">Notificaciones por correo</h2>
+          <p class="text-sm text-slate-600">Decide si quieres recibir un email cuando te llegue una propuesta nueva.</p>
+        </div>
+
+        <label class="mt-4 flex items-start gap-3">
+          <%= form.check_box :receive_offer_notifications, class: "mt-1 h-4 w-4 rounded border-slate-300 text-accent-700 focus:ring-accent-700" %>
+          <span class="space-y-1">
+            <span class="block text-sm font-medium text-slate-900">Recibir correos con propuestas de intercambio</span>
+            <span class="block text-sm text-slate-600">Si lo desactivas, las propuestas seguirán apareciendo en tu bandeja dentro de la app.</span>
+          </span>
+        </label>
+      </div>
+
       <div class="space-y-4 rounded-3xl border border-slate-200 p-5">
         <div>
           <h2 class="text-lg font-semibold text-slate-950">Cambiar contraseña</h2>

@@ -2,12 +2,12 @@ require 'rails_helper'
 
 RSpec.describe 'Registrations', type: :request do
   describe 'GET /registro' do
-    it 'does not expose the offer notification preference in the signup form' do
+    it 'exposes the offer notification preference in the signup form' do
       get new_registration_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).not_to include('receive_offer_notifications')
-      expect(response.body).not_to include('Recibir notificaciones por correo')
+      expect(response.body).to include('user_receive_offer_notifications')
+      expect(response.body).to include('Recibir correos con propuestas de intercambio')
     end
   end
 
@@ -22,6 +22,7 @@ RSpec.describe 'Registrations', type: :request do
             email: 'alejo@example.com',
             password: 'password123',
             password_confirmation: 'password123',
+            receive_offer_notifications: '1',
             registration_mode: 'join_group',
             invitation_code: 'oficina-2026'
           }
@@ -32,7 +33,7 @@ RSpec.describe 'Registrations', type: :request do
       expect(response).to redirect_to(root_path)
       expect(user.active_group).to eq(group)
       expect(group.users).to include(user)
-      expect(user.receive_offer_notifications).to be(false)
+      expect(user.receive_offer_notifications).to be(true)
     end
 
     it 'creates a new group and makes the registered user its administrator' do
@@ -43,6 +44,7 @@ RSpec.describe 'Registrations', type: :request do
             email: 'alejo@example.com',
             password: 'password123',
             password_confirmation: 'password123',
+            receive_offer_notifications: '0',
             registration_mode: 'create_group',
             group_name: 'Amigos de la oficina'
           }

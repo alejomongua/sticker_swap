@@ -10,8 +10,7 @@ class RegistrationsController < ApplicationController
   def create
     submission = registration_submission_params
     @registration_mode = normalized_registration_mode(submission[:registration_mode])
-    @user = User.new(submission.slice(:email, :username, :password, :password_confirmation)
-                               .merge(receive_offer_notifications: false))
+    @user = User.new(submission.slice(:email, :username, :password, :password_confirmation, :receive_offer_notifications))
 
     User.transaction do
       if @registration_mode == "create_group"
@@ -61,6 +60,7 @@ class RegistrationsController < ApplicationController
         :group_name,
         :registration_mode,
         :invitation_code,
+        :receive_offer_notifications,
         :username,
         :password,
         :password_confirmation

@@ -24,7 +24,7 @@ class User < ApplicationRecord
   normalizes :email, with: ->(value) { value.to_s.strip.downcase }
   normalizes :username, with: ->(value) { value.to_s.strip }
 
-  before_validation :disable_offer_notifications_on_create, on: :create
+  before_validation :default_offer_notifications_on_create, on: :create
 
   validates :email,
             format: { with: URI::MailTo::EMAIL_REGEXP, message: "no es válido" },
@@ -63,6 +63,11 @@ class User < ApplicationRecord
     find_signed!(token, purpose: :password_reset)
   end
 
+  def receive_offer_notifications=(value)
+    @receive_offer_notifications_explicitly_set = true
+    super
+  end
+
   def admin_of?(group)
     admin_groups.exists?(id: group.id)
   end
@@ -95,8 +100,10 @@ class User < ApplicationRecord
       errors.add(:active_group, "debe ser uno de tus grupos")
     end
 
-    def disable_offer_notifications_on_create
-      self.receive_offer_notifications = false
+    def default_offer_notifications_on_create
+      return if @receive_offer_notifications_explicitly_set
+
+      self[:receive_offer_notifications] = false
     end
 
     def self.generate_unique_public_inventory_share_token

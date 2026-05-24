@@ -26,6 +26,18 @@ RSpec.describe User, type: :model do
     expect(user.receive_offer_notifications).to be(false)
   end
 
+  it 'preserves an explicit offer notification preference on create' do
+    user = described_class.create!(
+      email: 'notified-user@example.com',
+      username: 'usuario_notificado',
+      password: 'password123',
+      password_confirmation: 'password123',
+      receive_offer_notifications: true
+    )
+
+    expect(user.receive_offer_notifications).to be(true)
+  end
+
   describe '#duplicate_codes_text' do
     it 'lists repeated stickers in catalog order and repeats each copy' do
       user = create(:user)
@@ -42,13 +54,13 @@ RSpec.describe User, type: :model do
 
     it 'keeps SCO before PAN in exports' do
       user = create(:user)
-      pan = create(:sticker, prefix: 'PAN', number: 15, group_name: 'Grupo QC')
-      sco = create(:sticker, prefix: 'SCO', number: 7, group_name: 'Grupo QC')
+      pan = create(:sticker, prefix: 'PAN', number: 10_015, group_name: 'Grupo QC')
+      sco = create(:sticker, prefix: 'SCO', number: 10_007, group_name: 'Grupo QC')
 
       create(:inventory_item, :duplicate, user: user, sticker: pan, quantity: 1)
       create(:inventory_item, :duplicate, user: user, sticker: sco, quantity: 1)
 
-      expect(user.duplicate_codes_text).to eq('SCO7, PAN15')
+      expect(user.duplicate_codes_text).to eq('SCO10007, PAN10015')
     end
   end
 
